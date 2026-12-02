@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Y si nunca ocurrió? · Expediente sobre deepfakes</title>
+<meta name="description" content="Tipos de deepfake, plataformas, objetivos del criminal y cifras documentadas. Proyecto transmedia de comunicación de datos.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --fondo: #f6f5f1;
+    --superficie: #ffffff;
+    --texto: #1d1d1b;
+    --texto-suave: #55554f;
+    --acento: #b3261e;
+    --acento-2: #1f4e79;
+    --borde: #d8d6cc;
+    --chip-fin: #f2c4a0;
+    --chip-id: #c9b8e8;
+    --chip-sext: #f5b7b1;
+    --chip-elec: #aed6f1;
+    --chip-pub: #d5e8b0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo: #141414;
+      --superficie: #1f1f1f;
+      --texto: #f0efe9;
+      --texto-suave: #b5b4ac;
+      --acento: #ff7a70;
+      --acento-2: #8ab8e6;
+      --borde: #3a3a36;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo: #141414;
+    --superficie: #1f1f1f;
+    --texto: #f0efe9;
+    --texto-suave: #b5b4ac;
+    --acento: #ff7a70;
+    --acento-2: #8ab8e6;
+    --borde: #3a3a36;
+  }
+  :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Georgia", "Times New Roman", serif;
+    line-height: 1.6;
+    font-size: 1.05rem;
+  }
+  h1, h2, h3 { font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.2; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .5rem; }
+  h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin: 0 0 1rem; border-bottom: 2px solid var(--acento); padding-bottom: .4rem; }
+  h3 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
+  p { max-width: 70ch; }
+  a { color: var(--acento-2); }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--acento-2); outline-offset: 2px; }
+
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--superficie); padding: .5rem 1rem; z-index: 100; }
+
+  nav.principal {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav.principal ul { list-style: none; margin: 0; padding: .6rem 1rem; display: flex; gap: 1rem; }
+  nav.principal a { text-decoration: none; font-family: Arial, sans-serif; font-size: .9rem; color: var(--texto-suave); }
+  nav.principal a:hover { color: var(--acento); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+  section { padding: 2.5rem 0; border-bottom: 1px solid var(--borde); }
+  section:last-of-type { border-bottom: none; }
+
+  .hero { padding: 3rem 0 2rem; }
+  .subtitulo { font-size: 1.2rem; color: var(--texto-suave); font-style: italic; }
+  .big-idea {
+    border-left: 4px solid var(--acento);
+    padding: .5rem 1rem;
+    margin: 1.5rem 0;
+    font-size: 1.2rem;
+  }
+  .pregunta { font-family: Arial, sans-serif; font-weight: bold; }
+
+  .tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  .grafico { position: relative; width: 100%; max-height: 360px; }
+
+  .meta-grafico {
+    font-family: Arial, sans-serif;
+    font-size: .82rem;
+    color: var(--texto-suave);
+    border-top: 1px dotted var(--borde);
+    margin-top: .8rem;
+    padding-top: .6rem;
+  }
+  .meta-grafico strong { color: var(--texto); }
+
+  .tabla-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: .9rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { background: var(--superficie); font-weight: bold; }
+
+  .chip { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-family: Arial, sans-serif; font-size: .8rem; color: #222; margin: .1rem; }
+  .chip-fin { background: var(--chip-fin); }
+  .chip-id { background: var(--chip-id); }
+  .chip-sext { background: var(--chip-sext); }
+  .chip-elec { background: var(--chip-elec); }
+  .chip-pub { background: var(--chip-pub); }
+
+  .controles { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1rem 0; font-family: Arial, sans-serif; font-size: .9rem; }
+  select, input { font: inherit; padding: .4rem .6rem; border: 1px solid var(--borde); border-radius: 4px; background: var(--superficie); color: var(--texto); }
+
+  .caso { border-left: 3px solid var(--acento-2); }
+  .caso h3 { margin-top: 0; font-size: 1.05rem; }
+  .caso .detalle { font-family: Arial, sans-serif; font-size: .88rem; color: var(--texto-suave); }
+
+  .advertencia { font-family: Arial, sans-serif; font-size: .9rem; border: 1px solid var(--acento); padding: .7rem 1rem; border-radius: 4px; background: var(--superficie); }
+
+  ol.pasos li, ul.lista li { margin-bottom: .6rem; }
+
+  footer { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.2rem 3rem; font-family: Arial, sans-serif; font-size: .85rem; color: var(--texto-suave); border-top: 1px solid var(--borde); }
+
+  .pendiente { color: var(--texto-suave); font-style: italic; border: 1px dashed var(--borde); padding: .8rem 1rem; border-radius: 4px; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<nav class="principal" aria-label="Secciones">
+  <ul>
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#tipos">Tipos de deepfake</a></li>
+    <li><a href="#plataformas">Plataforma y objetivo</a></li>
+    <li><a href="#objetivos">Objetivos</a></li>
+    <li><a href="#casos">Casos</a></li>
+    <li><a href="#cifras">Cifras</a></li>
+    <li><a href="#verificacion">Verificación</a></li>
+    <li><a href="#metodologia">Metodología y fuentes</a></li>
+  </ul>
+</nav>
+
+<main id="contenido">
+
+<!-- 1. INICIO -->
+<section id="inicio" class="hero">
+  <h1>¿Y si nunca ocurrió?</h1>
+  <p class="subtitulo">La verdad detrás de las imágenes que creemos reales.</p>
+  <p>Este expediente reúne tipos de deepfake, plataformas, objetivos de quien los produce y cifras documentadas. No busca demostrar que todo video sea falso. Busca explicar que una imagen o una voz, por sí solas, no siempre prueban nada.</p>
+  <p class="big-idea">El peligro de los deepfakes no consiste solamente en que puedan hacernos creer una mentira, sino en que pueden debilitar nuestra confianza en las pruebas que utilizamos para reconocer la verdad.</p>
+  <p class="pregunta">¿Serías capaz de reconocer un deepfake?</p>
+  <p>Este expediente forma parte de una pieza transmedia con un video documental y una publicación en redes. Lo que no encuentres aquí, lo verás en esas otras piezas.</p>
+</section>
+
+<!-- 2. TIPOS -->
+<section id="tipos">
+  <h2>Tipos de deepfake</h2>
+  <p>Un deepfake es un contenido audiovisual o sonoro sintético o manipulado con modelos de aprendizaje profundo. No todos los deepfakes son iguales: cada tipo exige un material distinto y un nivel técnico diferente.</p>
+
+  <div class="tabla-wrap">
+    <table>
+      <caption style="text-align:left; padding-bottom:.5rem;">Taxonomía técnica y requisitos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tipo</th>
+          <th scope="col">Qué hace</th>
+          <th scope="col">Material que necesita</th>
+          <th scope="col">Nivel técnico</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Reemplazo facial</td><td>Sustituye el rostro de una persona por el de otra, manteniendo gestos e iluminación.</td><td>Video de la persona objetivo y de un actor</td><td>Medio</td></tr>
+        <tr><td>Reanimación facial</td><td>Cambia los movimientos de cabeza, ojos y boca para que digan algo distinto.</td><td>Video real de la persona</td><td>Medio–alto</td></tr>
+        <tr><td>Sincronización labial</td><td>Modifica solo la boca para ajustarla a un audio nuevo.</td><td>Un video real y un audio nuevo</td><td>Bajo–medio</td></tr>
+        <tr><td>Clonación de voz</td><td>Reproduce el timbre y la prosodia de una persona a partir de un audio corto.</td><td>Desde segundos a minutos de audio limpio</td><td>Bajo</td></tr>
+        <tr><td>Generación completa</td><td>Crea personas que no existen, o escenas enteras, sin un original.</td><td>Solo instrucciones y modelos</td><td>Medio–alto</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <p>La diferencia importante no está solo en la calidad, sino en el tipo de interacción. Un video pregrabado no puede responder preguntas; un deepfake en tiempo real sí. Por eso muchos fraudes combinan el video con un canal de texto o de voz donde el criminal sí puede responder.</p>
+  </div>
+</section>
+
+<!-- 3. PLATAFORMAS Y OBJETIVOS -->
+<section id="plataformas">
+  <h2>Plataforma y objetivo</h2>
+  <p>El objetivo del criminal elige la plataforma, y la plataforma elige el formato. Cada espacio ofrece una combinación distinta de alcance, privacidad, moderación y confianza.</p>
+
+  <div class="tarjeta">
+    <p><strong>Tres factores explican la distribución:</strong></p>
+    <ol class="pasos">
+      <li><strong>Costo.</strong> Generar un deepfake ya no requiere conocimientos técnicos. Algunos bots cobran poco o nada, y ciertos sitios cobran alrededor de un dólar por imagen.</li>
+      <li><strong>Ventaja de cada plataforma.</strong> Anuncios: alcance y segmentación. Mensajería privada: cierre sin moderación pública. Video corto: viralidad. Videollamada corporativa: legitimidad.</li>
+      <li><strong>Moderación desigual.</strong> Las plataformas retiran contenido, pero muchos anuncios permanecen activos el tiempo suficiente para cumplir su función.</li>
+    </ol>
+  </div>
+
+  <div class="tabla-wrap">
+    <table>
+      <caption style="text-align:left; padding-bottom:.5rem;">Matriz plataforma × objetivo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Plataforma o contexto</th>
+          <th scope="col">Objetivo dominante</th>
+          <th scope="col">Por qué ocurre aquí</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Anuncios en Facebook, Instagram y WhatsApp</td>
+          <td><span class="chip chip-fin">Fraude de inversión</span></td>
+          <td>Segmentación a audiencias parecidas a víctimas previas. Los anuncios se reactivan tras ser retirados. La víctima pasa después a un chat privado.</td>
+        </tr>
+        <tr>
+          <td>Telegram (bots y canales)</td>
+          <td><span class="chip chip-sext">Imágenes íntimas no consentidas</span></td>
+          <td>Bajo costo, anonimato relativo, canales que distribuyen y galerías públicas. Las redes de referidos permiten que un bot retirado reaparezca.</td>
+        </tr>
+        <tr>
+          <td>Sitios de desnudez (ecosistema alrededor de Telegram)</td>
+          <td><span class="chip chip-sext">Imágenes íntimas no consentidas</span></td>
+          <td>Pago por imagen, a menudo con criptomonedas. Las redes sociales generales llevan tráfico hacia estos sitios.</td>
+        </tr>
+        <tr>
+          <td>Mensajería privada (WhatsApp)</td>
+          <td><span class="chip chip-fin">Fraude corporativo</span></td>
+          <td>Canal cifrado y sin moderación pública. Sirve para cerrar la orden después de una primera confianza.</td>
+        </tr>
+        <tr>
+          <td>Videollamadas corporativas</td>
+          <td><span class="chip chip-fin">Fraude corporativo</span></td>
+          <td>Varias personas conocidas producen consenso. La jerarquía dificulta cuestionar la orden. Las plataformas no indican si una cámara es real.</td>
+        </tr>
+        <tr>
+          <td>TikTok y YouTube</td>
+          <td><span class="chip chip-fin">Fraude de inversión</span></td>
+          <td>Formato corto que imita la estética de la plataforma. Transmisiones con cuentas secuestradas que parecen oficiales.</td>
+        </tr>
+        <tr>
+          <td>Plataformas de citas y redes de contacto</td>
+          <td><span class="chip chip-fin">Estafa romántica</span></td>
+          <td>La relación se construye durante semanas. El video en vivo da credibilidad.</td>
+        </tr>
+        <tr>
+          <td>X, Facebook, YouTube y TikTok en contextos electorales</td>
+          <td><span class="chip chip-elec">Desinformación electoral</span></td>
+          <td>Viralidad y velocidad. El audio es barato de fabricar y difícil de desmentir a tiempo.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Lo que no conviene afirmar</h3>
+    <ul class="lista">
+      <li>Que una plataforma concentre más deepfakes que otra en general. Aparece más donde se investiga más.</li>
+      <li>Que el número de incidentes equivalga a incidencia real.</li>
+      <li>Que una herramienta concreta sea responsable. Las fuentes describen tecnologías, no autores.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4. OBJETIVOS -->
+<section id="objetivos">
+  <h2>Objetivos del criminal</h2>
+  <p>En una muestra de 82 deepfakes dirigidos a figuras públicas, el fin financiero fue el más frecuente, seguido de la fabricación de declaraciones falsas y del objetivo electoral.</p>
+
+  <div class="grid-2">
+    <div class="tarjeta">
+      <h3>Objetivo declarado en 82 deepfakes contra figuras públicas</h3>
+      <div class="grafico"><canvas id="graficoObjetivos" role="img" aria-label="Barras: fraude financiero 26,8 %, declaraciones falsas 25,6 %, electoral 15,8 %"></canvas></div>
+      <div class="meta-grafico">
+        <strong>Universo:</strong> 82 deepfakes contra figuras públicas, 38 países.<br>
+        <strong>Periodo:</strong> aprox. el año previo al informe (sept. 2024).<br>
+        <strong>Fuente:</strong> Recorded Future, Insikt Group (2024).<br>
+        <strong>Limitación:</strong> muestra de figuras públicas. El informe reporta otras categorías que no se muestran aquí.
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Casos de sextorsión e imágenes íntimas</h3>
+      <div class="grafico"><canvas id="graficoSextorsion" role="img" aria-label="Barras: 13 % de víctimas de sextorsión recibieron amenaza con deepfake; 26 % de adolescentes con imágenes compartidas reportaron IA"></canvas></div>
+      <div class="meta-grafico">
+        <strong>Universo:</strong> víctimas de sextorsión encuestadas (Thorn, 2025) y adolescentes encuestados (Bitdefender).<br>
+        <strong>Periodo:</strong> 2025 (Thorn); fecha a confirmar (Bitdefender).<br>
+        <strong>Fuentes:</strong> Thorn; Bitdefender (cita de estudio).<br>
+        <strong>Limitación:</strong> tamaño de muestra del informe original pendiente de confirmar. El estudio de Bitdefender no se ha localizado en su versión original.
+      </div>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Objetivo de los fraudes de inversión con figuras públicas</h3>
+    <p>Surfshark (2026) identifica la suplantación de figuras famosas para promover inversiones como el tipo dominante de fraude con deepfake en 2025. La estafa romántica aparece como el segundo tipo más común.</p>
+    <div class="meta-grafico">
+      <strong>Universo:</strong> incidentes de deepfake en la base combinada de AI Incident Database y Resemble AI (2017–sept. 2025).<br>
+      <strong>Fuente:</strong> Surfshark (2026).<br>
+      <strong>Limitación:</strong> depende de los incidentes reportados por medios y bases de datos.
+    </div>
+  </div>
+</section>
+
+<!-- 5. CASOS -->
+<section id="casos">
+  <h2>Casos</h2>
+  <p>Los casos sirven como evidencia de los patrones de arriba, no como contenido principal. Cada caso indica si la fuente es primaria o secundaria, y si la información está en conflicto.</p>
+
+  <div class="controles">
+    <label>Objetivo:
+      <select id="filtroObjetivo">
+        <option value="">Todos</option>
+        <option value="fraude_financiero">Fraude financiero</option>
+        <option value="fraude_identidad_biometrica">Fraude de identidad biométrica</option>
+        <option value="publicidad_enganosa">Publicidad engañosa</option>
+        <option value="desinformacion_electoral">Desinformación electoral</option>
+      </select>
+    </label>
+    <label>País:
+      <input type="search" id="filtroPais" placeholder="Ej. Taiwán" aria-label="Filtrar por país">
+    </label>
+    <span id="conteoCasos" aria-live="polite"></span>
+  </div>
+
+  <div id="listaCasos"></div>
+
+  <p class="advertencia">Varios casos proceden de fuentes secundarias (blogs de seguridad y despachos de abogados). Antes de citar cifras de un caso, conviene localizar la cobertura original.</p>
+</section>
+
+<!-- 6. CIFRAS -->
+<section id="cifras">
+  <h2>Cifras</h2>
+  <p>Cada gráfico muestra su universo, periodo y limitación. Un número de casos registrados no es lo mismo que prevalencia.</p>
+
+  <div class="grid-2">
+    <div class="tarjeta">
+      <h3>Incidentes electorales con deepfake</h3>
+      <div class="grafico"><canvas id="graficoElecciones" role="img" aria-label="Barras: 235 incidentes en 46 países; 87 en Estados Unidos"></canvas></div>
+      <div class="meta-grafico">
+        <strong>Universo:</strong> incidentes electorales reportados por medios, 2020–2026.<br>
+        <strong>Fuente:</strong> Surfshark (2026).<br>
+        <strong>Limitación:</strong> un país con más cobertura periodística aparece con más casos. No mide prevalencia.
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Empresas que reportan fraude con video deepfake</h3>
+      <div class="grafico"><canvas id="graficoEmpresas" role="img" aria-label="Barras: 29 % en 2022 y 49 % en 2024"></canvas></div>
+      <div class="meta-grafico">
+        <strong>Universo:</strong> empresas encuestadas.<br>
+        <strong>Periodo:</strong> 2022 y 2024.<br>
+        <strong>Fuente:</strong> Regula (citada por TechTarget).<br>
+        <strong>Limitación:</strong> encuesta de empresas; la muestra no está detallada en la fuente. Un aumento puede deberse también a mayor disposición a reportar.
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Imágenes reportadas para retirada</h3>
+      <div class="grafico"><canvas id="graficoGenero" role="img" aria-label="Dona: 98,9 % de las imágenes reportadas eran de mujeres"></canvas></div>
+      <div class="meta-grafico">
+        <strong>Universo:</strong> imágenes reportadas a la línea de ayuda del Reino Unido.<br>
+        <strong>Periodo:</strong> 2025 (acumulado 2015–2025: 85.000 reportes).<br>
+        <strong>Fuente:</strong> Revenge Porn Helpline (2025).<br>
+        <strong>Limitación:</strong> refleja a quienes usan la línea de ayuda, no a la población total.
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Reportes de sextorsión por sexo</h3>
+      <div class="grafico"><canvas id="graficoSexo" role="img" aria-label="Dona: 86 % de hombres entre los reportes de sextorsión en Australia"></canvas></div>
+      <div class="meta-grafico">
+        <strong>Universo:</strong> reportes recibidos por el programa de denuncia de imágenes.<br>
+        <strong>Periodo:</strong> 2025.<br>
+        <strong>Fuente:</strong> eSafety (Australia).<br>
+        <strong>Limitación:</strong> registro de quienes denunciaron; no es prevalencia.
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Adultos que reportaron imágenes íntimas generadas con IA</h3>
+      <div class="meta-grafico" style="border-top:none; margin-top:0; padding-top:0;">
+        <p>Más del 4 % dijo que alguien creó imágenes íntimas generadas con IA de ellos. Cerca de 4 % dijo que alguien las compartió. Los hombres reportaron una tasa más del doble de la de las mujeres.</p>
+        <strong>Fuente:</strong> estudio citado por drugs.com (estudio original pendiente de localizar).<br>
+        <strong>Limitación:</strong> usar solo con la cita del estudio original.
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Videos de imágenes íntimas generadas con IA</h3>
+      <div class="meta-grafico" style="border-top:none; margin-top:0; padding-top:0;">
+        <p>Entre 500.000 y 8 millones de videos de imágenes íntimas no consentidas circularon en línea entre 2023 y 2025, según un estudio revisado por pares.</p>
+        <strong>Fuente:</strong> Lancaster University y Dartmouth College, a través de OECD.AI.<br>
+        <strong>Limitación:</strong> mide cantidad de contenido encontrado, no número de víctimas.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. VERIFICACIÓN -->
+<section id="verificacion">
+  <h2>Verificación</h2>
+  <p>Un protocolo breve para antes de compartir un video, una imagen o un audio sospechoso.</p>
+
+  <ol class="pasos tarjeta" style="list-style-position: inside;">
+    <li><strong>Detenerse.</strong> No compartir de inmediato.</li>
+    <li><strong>Localizar el origen.</strong> Buscar quién publicó primero el contenido.</li>
+    <li><strong>Buscar contexto.</strong> Comprobar fecha, lugar, evento y descripción.</li>
+    <li><strong>Contrastar.</strong> Buscar cobertura independiente y fuentes primarias.</li>
+    <li><strong>Examinar el archivo.</strong> Revisar fotogramas, audio, metadatos y credenciales de contenido cuando estén disponibles.</li>
+    <li><strong>Usar herramientas con cautela.</strong> Los detectores automáticos pueden equivocarse y no deben ser la única prueba.</li>
+    <li><strong>Confirmar por otro canal.</strong> Si la orden o el pedido llega por video o voz, verificarlo por un número o canal distinto y conocido de antemano.</li>
+    <li><strong>Comunicar con precisión.</strong> Distinguir entre «confirmado como manipulado», «auténtico», «fuera de contexto» y «no verificado».</li>
+  </ol>
+
+  <div class="pendiente">Herramientas de verificación y ejemplos guiados: pendiente de contenido.</div>
+</section>
+
+<!-- 8. METODOLOGÍA -->
+<section id="metodologia">
+  <h2>Metodología y fuentes</h2>
+
+  <div class="tarjeta">
+    <h3>Criterios de inclusión</h3>
+    <ul class="lista">
+      <li>Cada cifra tiene fuente, universo, periodo y limitación visibles.</li>
+      <li>Un caso entra solo si tiene al menos una fuente primaria o un verificador reconocido. Los casos con fuente secundaria se marcan como tales.</li>
+      <li>Las cifras que no se pueden localizar en su tabla o estudio original no se publican.</li>
+      <li>Los incidentes registrados no se presentan como prevalencia real.</li>
+    </ul>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Fuentes principales</h3>
+    <ul class="lista">
+      <li>Surfshark. Estudios sobre deepfakes en elecciones y en fraudes en redes sociales (2025–2026).</li>
+      <li>Recorded Future, Insikt Group. Informe sobre deepfakes contra figuras públicas (2024).</li>
+      <li>German Marshall Fund. Seguimiento de casos Spitting Images.</li>
+      <li>Thorn. The state of sextortion in 2025.</li>
+      <li>eSafety (Australia). Reportes de sextorsión (2025).</li>
+      <li>Revenge Porn Helpline. Informe 2025.</li>
+      <li>OECD.AI Incidents Monitor.</li>
+      <li>Regula, citada por TechTarget.</li>
+      <li>Institute for Strategic Dialogue (ISD). Mapping the Nudify Tools Ecosystem (2026).</li>
+      <li>Bitdefender, Kaspersky y Sensity. Investigaciones sobre ecosistemas de anuncios y bots.</li>
+    </ul>
+  </div>
+
+  <div class="tarjeta">
+    <p><strong>Última actualización de datos:</strong> diciembre de 2026.</p>
+    <p>Las cifras de este sitio provienen de las fuentes indicadas. Si una cifra se corrige, se actualiza aquí y en el gráfico correspondiente.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>¿Y si nunca ocurrió? · Proyecto transmedia de comunicación de datos · 2026.</p>
+  <p>Este sitio no contiene material íntimo ni imágenes reales de víctimas. Los ejemplos son descripciones o recreaciones.</p>
+</footer>
+
+<script>
+// ---------- Datos (solo registros con publicar_web = sí) ----------
+const CASOS = [
+  { id: "D01", caso: "Suplantación del CEO de una empresa matriz por teléfono", anio: 2019, pais: "Reino Unido", objetivo: "fraude_financiero", etiqueta: "Fraude financiero", estado: "Fuente secundaria; fecha en conflicto (marzo o agosto)", impacto: "Aprox. 243.000 USD", url: "https://wa.gov.au/system/files/2024-10/case.study_.deepfakes.docx" },
+  { id: "D02", caso: "Gerente bancario que aprobó transferencias tras una llamada con voz falsa", anio: 2020, pais: "Emiratos Árabes Unidos", objetivo: "fraude_financiero", etiqueta: "Fraude financiero", estado: "Fuente secundaria; sin fuente primaria localizada", impacto: "Aprox. 35 millones USD", url: "https://www.torys.com/our-latest-thinking/publications/2025/12/deepfakes" },
+  { id: "D04", caso: "Intento de autorizar una transferencia con voz clonada del CEO", anio: 2024, pais: "Italia", objetivo: "fraude_financiero", etiqueta: "Fraude financiero", estado: "Reportado; intento frustrado", impacto: "0 (intento frustrado)", url: "https://entrepreneur.com/science-technology/how-to-protect-your-company-from-deepfake-fraud/495773" },
+  { id: "D05", caso: "Llamada por WhatsApp con video falso en tiempo real del CEO", anio: 2024, pais: "Estonia", objetivo: "fraude_financiero", etiqueta: "Fraude financiero", estado: "Reportado; intento frustrado; fecha por confirmar", impacto: "0 (intento frustrado)", url: "https://airisk.mit.edu/ai-incidents/1502-scammers-reportedly-used-real-time-deepfake-video" },
+  { id: "D06", caso: "Red de suplantación de ejecutivos con voz y video clonados", anio: 2024, pais: "Estados Unidos", objetivo: "fraude_financiero", etiqueta: "Fraude financiero", estado: "Acusación; hechos alegados, no probados", impacto: "Alegado: más de 129 millones USD", url: "https://airisk.mit.edu/ai-incidents/1798-purported-ai-impersonations-of-executives-allegedly" },
+  { id: "D07", caso: "Deepfake para superar el reconocimiento facial de una cuenta de criptoactivos", anio: 2024, pais: "No especificado", objetivo: "fraude_identidad_biometrica", etiqueta: "Fraude de identidad biométrica", estado: "Fuente secundaria", impacto: "Aprox. 11 millones USD", url: "https://taftlaw.com/news-events/law-bulletins/ai-powered-fraud-immediate-action-steps-to-protect-companies-from-next-generation-payment-scams" },
+  { id: "D08", caso: "Anuncios falsos con el primer ministro del Reino Unido", anio: 2024, pais: "Reino Unido", objetivo: "publicidad_enganosa", etiqueta: "Publicidad engañosa", estado: "Fuente secundaria; tipo de estafa final no especificado", impacto: "Anuncios vistos por hasta 400.000 personas", url: "https://socradar.io/blog/top-10-deepfake-scams-impacting-industries-worldwide/" },
+  { id: "D09", caso: "Campañas de desinformación con deepfakes en elecciones", anio: 2024, pais: "Moldavia; Eslovaquia", objetivo: "desinformacion_electoral", etiqueta: "Desinformación electoral", estado: "Agregado de varios incidentes", impacto: "No medido de forma unificada", url: "https://airisk.mit.edu/ai-incidents/674-manipulated-media-via-ai-disinformation-and-deepfakes" },
+  { id: "D10", caso: "Ondas de deepfakes en una elección presidencial", anio: 2024, pais: "Taiwán", objetivo: "desinformacion_electoral", etiqueta: "Desinformación electoral", estado: "Atribución a actores extranjeros: hipótesis reportada", impacto: "No medido de forma unificada", url: "https://surfshark.com/research/chart/election-related-deepfakes" }
+];
+
+// ---------- Utilidades ----------
+const COLORES = { azul: "#1f4e79", rojo: "#b3261e", ocre: "#c98a2b", verde: "#5b7f3a", gris: "#8a8a82" };
+
+function colorTexto() {
+  const oscuro = document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  return oscuro ? "#f0efe9" : "#1d1d1b";
+}
+
+function opcionesBase(extra = {}) {
+  return Object.assign({
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: colorTexto(), font: { family: "Arial" } } } },
+    scales: {
+      x: { ticks: { color: colorTexto(), font: { family: "Arial" } }, grid: { display: false } },
+      y: { ticks: { color: colorTexto(), font: { family: "Arial" } }, grid: { color: "rgba(128,128,128,.2)" } }
+    }
+  }, extra);
+}
+
+// ---------- Gráficos ----------
+new Chart(document.getElementById("graficoObjetivos"), {
+  type: "bar",
+  data: {
+    labels: ["Fraude financiero", "Declaraciones falsas", "Electoral"],
+    datasets: [{ label: "% de los deepfakes", data: [26.8, 25.6, 15.8], backgroundColor: [COLORES.azul, COLORES.ocre, COLORES.rojo] }]
+  },
+  options: opcionesBase({ indexAxis: "y", plugins: { legend: { display: false } }, scales: {
+    x: { beginAtZero: true, max: 40, title: { display: true, text: "% del total de la muestra", color: colorTexto() }, ticks: { color: colorTexto() } },
+    y: { ticks: { color: colorTexto() }, grid: { display: false } }
+  }})
+});
+
+new Chart(document.getElementById("graficoSextorsion"), {
+  type: "bar",
+  data: {
+    labels: ["Víctimas de sextorsión con amenaza de deepfake (Thorn 2025)", "Adolescentes con imágenes compartidas donde hubo IA (Bitdefender)"],
+    datasets: [{ label: "%", data: [13, 26], backgroundColor: [COLORES.rojo, COLORES.ocre] }]
+  },
+  options: opcionesBase({ indexAxis: "y", plugins: { legend: { display: false } }, scales: {
+    x: { beginAtZero: true, max: 40, title: { display: true, text: "%", color: colorTexto() }, ticks: { color: colorTexto() } },
+    y: { ticks: { color: colorTexto(), font: { family: "Arial", size: 11 } }, grid: { display: false } }
+  }})
+});
+
+new Chart(document.getElementById("graficoElecciones"), {
+  type: "bar",
+  data: {
+    labels: ["Total (46 países)", "Estados Unidos"],
+    datasets: [{ label: "Incidentes", data: [235, 87], backgroundColor: [COLORES.azul, COLORES.gris] }]
+  },
+  options: opcionesBase({ plugins: { legend: { display: false } } })
+});
+
+new Chart(document.getElementById("graficoEmpresas"), {
+  type: "bar",
+  data: {
+    labels: ["2022", "2024"],
+    datasets: [{ label: "% de empresas", data: [29, 49], backgroundColor: [COLORES.gris, COLORES.rojo] }]
+  },
+  options: opcionesBase({ plugins: { legend: { display: false } }, scales: {
+    x: { ticks: { color: colorTexto() }, grid: { display: false } },
+    y: { beginAtZero: true, max: 60, title: { display: true, text: "% de empresas encuestadas", color: colorTexto() }, ticks: { color: colorTexto() }, grid: { color: "rgba(128,128,128,.2)" } }
+  }})
+});
+
+new Chart(document.getElementById("graficoGenero"), {
+  type: "doughnut",
+  data: {
+    labels: ["Mujeres", "Otros"],
+    datasets: [{ data: [98.9, 1.1], backgroundColor: [COLORES.rojo, COLORES.gris] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: colorTexto(), font: { family: "Arial" } } } } }
+});
+
+new Chart(document.getElementById("graficoSexo"), {
+  type: "doughnut",
+  data: {
+    labels: ["Hombres", "Otros"],
+    datasets: [{ data: [86, 14], backgroundColor: [COLORES.azul, COLORES.gris] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: colorTexto(), font: { family: "Arial" } } } } }
+});
+
+// ---------- Casos (filtros) ----------
+const listaCasos = document.getElementById("listaCasos");
+const filtroObjetivo = document.getElementById("filtroObjetivo");
+const filtroPais = document.getElementById("filtroPais");
+const conteoCasos = document.getElementById("conteoCasos");
+
+function renderCasos() {
+  const obj = filtroObjetivo.value;
+  const pais = filtroPais.value.trim().toLowerCase();
+  const filtrados = CASOS.filter(c =>
+    (!obj || c.objetivo === obj) &&
+    (!pais || c.pais.toLowerCase().includes(pais))
+  );
+
+  conteoCasos.textContent = `${filtrados.length} de ${CASOS.length} casos`;
+
+  if (filtrados.length === 0) {
+    listaCasos.innerHTML = '<p class="tarjeta">No hay casos con esos filtros.</p>';
+    return;
+  }
+
+  listaCasos.innerHTML = filtrados.map(c => `
+    <article class="tarjeta caso">
+      <h3>${c.caso}</h3>
+      <p class="detalle">
+        <span class="chip chip-${claseChip(c.objetivo)}">${c.etiqueta}</span>
+        <strong>Año:</strong> ${c.anio} · <strong>País:</strong> ${c.pais}<br>
+        <strong>Impacto documentado:</strong> ${c.impacto}<br>
+        <strong>Estado:</strong> ${c.estado}<br>
+        <a href="${c.url}" rel="noopener noreferrer" target="_blank">Ver fuente</a>
+      </p>
+    </article>
+  `).join("");
+}
+
+function claseChip(objetivo) {
+  if (objetivo === "desinformacion_electoral") return "elec";
+  if (objetivo === "imagenes_intimas_no_consentidas" || objetivo === "extorsion_sextorsion") return "sext";
+  if (objetivo === "publicidad_enganosa") return "pub";
+  if (objetivo === "fraude_identidad_biometrica") return "id";
+  return "fin";
+}
+
+filtroObjetivo.addEventListener("change", renderCasos);
+filtroPais.addEventListener("input", renderCasos);
+renderCasos();
+</script>
+</body>
+</html>
