@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metodología y fuentes · ¿Y si nunca ocurrió?</title>
+<meta name="description" content="Criterios de inclusión, definiciones, fuentes y limitaciones del expediente sobre deepfakes.">
+<style>
+  :root {
+    --base: #07090d;
+    --neutro: #e4ecf2;
+    --neon: #00f0ff;
+    --neutro-80: rgba(228, 236, 242, .80);
+    --neutro-60: rgba(228, 236, 242, .60);
+    --neutro-20: rgba(228, 236, 242, .20);
+    --neutro-10: rgba(228, 236, 242, .10);
+    --neutro-05: rgba(228, 236, 242, .05);
+    --neon-30: rgba(0, 240, 255, .30);
+    --neon-12: rgba(0, 240, 255, .12);
+    --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2rem; --s5: 3rem; --s6: 4rem;
+    --fuente-texto: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --fuente-codigo: Consolas, "Courier New", ui-monospace, monospace;
+    --barra-alto: 3.5rem;
+  }
+
+  * , *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--base);
+    background-image:
+      linear-gradient(var(--neutro-05) 1px, transparent 1px),
+      linear-gradient(90deg, var(--neutro-05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-attachment: fixed;
+    color: var(--neutro);
+    font-family: var(--fuente-texto);
+    line-height: 1.6;
+    padding-bottom: calc(var(--barra-alto) + env(safe-area-inset-bottom, 0px) + var(--s4));
+  }
+
+  h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: 600; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.01em; text-shadow: 0 0 18px var(--neon-30); margin-bottom: var(--s2); }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); margin-bottom: var(--s3); }
+  h3 { font-size: 1.1rem; margin-bottom: var(--s2); }
+  p { margin: 0 0 var(--s2); max-width: 70ch; color: var(--neutro-80); }
+  a { color: var(--neon); text-decoration: none; border-bottom: 1px solid var(--neon-30); word-break: break-word; }
+  a:hover { border-bottom-color: var(--neon); }
+  a:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
+
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: var(--s2); top: var(--s2); background: var(--base); color: var(--neon); padding: var(--s1) var(--s2); z-index: 100; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: var(--s4) var(--s3); }
+
+  .volver { font-family: var(--fuente-codigo); font-size: .85rem; display: inline-block; margin-bottom: var(--s4); }
+
+  .encabezado { margin-bottom: var(--s4); padding-bottom: var(--s2); border-bottom: 1px solid var(--neutro-10); }
+  .etiqueta { font-family: var(--fuente-codigo); font-size: .78rem; color: var(--neon); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--s1); display: block; }
+
+  .vidrio {
+    position: relative;
+    background: rgba(18, 24, 32, .55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--neutro-10);
+    padding: var(--s3);
+    margin-bottom: var(--s3);
+  }
+  .vidrio::before, .vidrio::after {
+    content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--neon); border-style: solid; pointer-events: none;
+  }
+  .vidrio::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .vidrio::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--s3); }
+  @media (min-width: 760px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  ul.lista, ol.lista { padding-left: var(--s3); margin: 0; }
+  ul.lista li, ol.lista li { margin-bottom: var(--s1); color: var(--neutro-80); }
+  ul.lista li::marker, ol.lista li::marker { color: var(--neon); }
+
+  .tabla-wrap { overflow-x: auto; border: 1px solid var(--neutro-10); background: rgba(18,24,32,.45); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: var(--s2); border-top: 1px solid var(--neutro-10); vertical-align: top; }
+  th { font-family: var(--fuente-codigo); font-size: .78rem; color: var(--neon); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  td { color: var(--neutro-80); }
+
+  .etiqueta-dato {
+    display: inline-block; padding: 2px var(--s1); border: 1px solid var(--neon); color: var(--neon);
+    font-family: var(--fuente-codigo); font-size: .76rem; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .etiqueta-dato.gris { border-color: var(--neutro-20); color: var(--neutro-60); }
+
+  .aviso {
+    border: 1px solid var(--neutro-20); padding: var(--s2); margin-top: var(--s3);
+    font-family: var(--fuente-codigo); font-size: .85rem; color: var(--neutro-80); background: rgba(7,9,13,.5);
+  }
+  .aviso strong { color: var(--neon); }
+
+  .meta { font-family: var(--fuente-codigo); font-size: .82rem; color: var(--neutro-60); line-height: 1.8; }
+  .meta strong { color: var(--neon); font-weight: 600; }
+
+  /* ===== Barra de tareas ===== */
+  .barra-tareas {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    height: calc(var(--barra-alto) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(7, 9, 13, .78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--neon-30);
+    display: flex; align-items: stretch;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .barra-tareas::-webkit-scrollbar { display: none; }
+  .barra-tareas a {
+    flex: 0 0 auto; min-width: 7.5rem; padding: 0 var(--s2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--neutro-60); border: none; border-right: 1px solid var(--neutro-10);
+    font-family: var(--fuente-codigo); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em;
+    text-decoration: none;
+  }
+  .barra-tareas a:hover { color: var(--neutro); background: var(--neutro-05); }
+  .barra-tareas a[aria-current="page"] { color: var(--neon); background: var(--neon-12); box-shadow: inset 0 -2px 0 var(--neon); }
+  .barra-tareas a.inicio-link { color: var(--neon); }
+
+  footer { max-width: 1100px; margin: 0 auto; padding: var(--s3); color: var(--neutro-60); font-family: var(--fuente-codigo); font-size: .78rem; border-top: 1px solid var(--neutro-10); }
+  footer p { font-size: .78rem; color: var(--neutro-60); margin-bottom: var(--s1); }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#principal">Saltar al contenido</a>
+
+<main id="principal" tabindex="-1">
+
+  <a class="volver" href="index.html#inicio">← Volver al expediente</a>
+
+  <header class="encabezado">
+    <span class="etiqueta">07 · Método</span>
+    <h1>Metodología y fuentes</h1>
+    <p>Este expediente separa tres cosas que suelen confundirse: lo que se ha documentado, lo que se ha estimado y lo que aún no se puede afirmar. Esta página explica cómo se clasifica cada dato.</p>
+  </header>
+
+  <!-- 1. Criterios -->
+  <section class="vidrio" aria-labelledby="criterios">
+    <h2 id="criterios" style="font-size:1.3rem;">Criterios de inclusión</h2>
+    <ul class="lista">
+      <li>Cada cifra se publica con fuente, universo, periodo y limitación visibles.</li>
+      <li>Un caso entra si tiene al menos una fuente primaria o un verificador reconocido. Si su única fuente es secundaria, se marca como tal.</li>
+      <li>Una cifra que no puede localizarse en su tabla o estudio original no se publica.</li>
+      <li>Un caso que solo aparece en fuentes de un tercero no se presenta como hecho probado.</li>
+      <li>Los casos que involucran a menores o contenido de explotación sexual se tratan solo a nivel agregado, sin descripciones que puedan servir de guía.</li>
+    </ul>
+  </section>
+
+  <!-- 2. Definiciones -->
+  <section class="vidrio" aria-labelledby="definiciones">
+    <h2 id="definiciones" style="font-size:1.3rem;">Definiciones clave</h2>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Término</th><th scope="col">Qué significa en este expediente</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Deepfake</td><td>Contenido de audio, imagen o video sintético o manipulado con modelos de aprendizaje profundo para representar a una persona o una escena de forma engañosa.</td></tr>
+          <tr><td>Incidente</td><td>Caso reportado o registrado por una fuente. Puede ser verificado, alegado o no confirmado.</td></tr>
+          <tr><td>Prevalencia</td><td>Proporción de la población afectada. Este expediente casi nunca mide prevalencia: mide incidentes reportados o respuestas de encuestas.</td></tr>
+          <tr><td>Fuente primaria</td><td>Documento original: informe de la autoridad, estudio con datos, tabla o comunicado oficial.</td></tr>
+          <tr><td>Fuente secundaria</td><td>Cobertura que cita o resume una fuente primaria, como una nota periodística o un blog de seguridad.</td></tr>
+          <tr><td>Alegado</td><td>Afirmación de una acusación o investigación que no ha sido probada en un tribunal.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. Objetivos -->
+  <section class="vidrio" aria-labelledby="objetivos">
+    <h2 id="objetivos" style="font-size:1.3rem;">Clasificación por objetivo</h2>
+    <p>Cada caso y cada cifra se asigna a un objetivo principal. Cuando un caso persigue dos fines, se registra un objetivo secundario.</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Objetivo</th><th scope="col">Criterio de asignación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="etiqueta-dato">Fraude financiero</span></td><td>Se busca que la víctima transfiera dinero o autorice una operación.</td></tr>
+          <tr><td><span class="etiqueta-dato">Fraude de identidad biométrica</span></td><td>Se usa el contenido para superar un control de verificación de identidad.</td></tr>
+          <tr><td><span class="etiqueta-dato">Publicidad engañosa</span></td><td>Se usa una figura pública para atraer a personas a un anuncio o una oferta falsa.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Extorsión y sextorsión</span></td><td>Se amenaza con difundir un contenido para obtener dinero o más material.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Imágenes íntimas no consentidas</span></td><td>Se crea o difunde una imagen sexual de una persona real sin su consentimiento.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Desinformación electoral</span></td><td>Se busca influir en una votación o en la percepción de un candidato o partido.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Manipulación de reputación</span></td><td>Se busca dañar a una persona o institución mediante una declaración falsa.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso"><strong>Límite:</strong> el objetivo se deduce de la descripción del caso o del estudio. Cuando la fuente no lo especifica, se registra como «no determinado».</div>
+  </section>
+
+  <!-- 4. Estado de verificación -->
+  <section class="vidrio" aria-labelledby="estados">
+    <h2 id="estados" style="font-size:1.3rem;">Estados de verificación</h2>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Estado</th><th scope="col">Cuándo se usa</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="etiqueta-dato">Confirmado</span></td><td>La autoridad o la organización afectada lo confirmó públicamente.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Reportado</span></td><td>Lo describe una fuente, pero no hay confirmación independiente.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Alegado</span></td><td>Lo sostiene una acusación o una investigación sin resolución judicial.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Frustrado</span></td><td>El intento se detectó antes de causar daño.</td></tr>
+          <tr><td><span class="etiqueta-dato gris">Pendiente</span></td><td>La cifra o el caso se consideró, pero no se pudo localizar la fuente original.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Limitaciones -->
+  <section class="vidrio" aria-labelledby="limitaciones">
+    <h2 id="limitaciones" style="font-size:1.3rem;">Limitaciones generales</h2>
+    <ul class="lista">
+      <li><strong>Cobertura desigual.</strong> Los incidentes se registran donde hay más periodismo, investigación o denuncia. Un país o una plataforma con más casos puede estar más observada, no ser necesariamente la más afectada.</li>
+      <li><strong>Muestras de conveniencia.</strong> Las encuestas de este expediente son de tamaño y método variables. Sirven para orientar, no para estimar porcentajes de la población.</li>
+      <li><strong>Datos de empresas.</strong> Varias cifras provienen de empresas de seguridad o de consultoría, que tienen interés comercial en mostrar el problema. Se citan como tales.</li>
+      <li><strong>Cifras sin metodología.</strong> Algunas cifras circulan en medios sin base de cantidades ni método. No se publican hasta conocer su base.</li>
+      <li><strong>Atribución.</strong> Las fuentes describen tecnologías y patrones. No se atribuye ningún caso a una herramienta concreta ni a un grupo sin fuente que lo sostenga.</li>
+    </ul>
+  </section>
+
+  <!-- 6. Fuentes -->
+  <section class="vidrio" aria-labelledby="fuentes">
+    <h2 id="fuentes" style="font-size:1.3rem;">Fuentes principales</h2>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Fuente</th><th scope="col">Qué aporta</th><th scope="col">Tipo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Surfshark (2026)</td><td>Incidentes electorales y fraudes con deepfake en redes sociales. Base combinada de AI Incident Database y Resemble AI.</td><td>Secundaria</td></tr>
+          <tr><td>Recorded Future, Insikt Group (2024)</td><td>Objetivos de 82 deepfakes contra figuras públicas.</td><td>Primaria (informe de inteligencia)</td></tr>
+          <tr><td>German Marshall Fund</td><td>Seguimiento de campañas de deepfake en procesos electorales (Spitting Images).</td><td>Primaria</td></tr>
+          <tr><td>Thorn (2025)</td><td>Encuesta sobre sextorsión entre jóvenes.</td><td>Primaria (encuesta)</td></tr>
+          <tr><td>eSafety, Australia (2025)</td><td>Reportes de sextorsión en su programa de denuncia.</td><td>Primaria (registro administrativo)</td></tr>
+          <tr><td>Revenge Porn Helpline (2025)</td><td>Imágenes reportadas para retirada en el Reino Unido.</td><td>Primaria (registro de línea de ayuda)</td></tr>
+          <tr><td>OECD.AI Incidents Monitor</td><td>Registro de incidentes de IA, incluido un estudio revisado por pares sobre contenido íntimo generado.</td><td>Primaria y secundaria</td></tr>
+          <tr><td>Regula, citada por TechTarget</td><td>Porcentaje de empresas que reportan fraude con video deepfake.</td><td>Secundaria</td></tr>
+          <tr><td>Institute for Strategic Dialogue (2026)</td><td>Mapa del ecosistema de herramientas de desnudez generada con IA.</td><td>Primaria (informe)</td></tr>
+          <tr><td>Bitdefender, Kaspersky, Sensity</td><td>Investigaciones sobre anuncios, bots y ecosistemas de fraude.</td><td>Secundaria (empresas de seguridad)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. Actualización -->
+  <section class="vidrio" aria-labelledby="actualizacion">
+    <h2 id="actualizacion" style="font-size:1.3rem;">Actualización</h2>
+    <p>Los datos de este expediente se revisaron por última vez en diciembre de 2026. Cada cifra corregida se actualiza en el gráfico correspondiente y en esta página.</p>
+    <div class="meta">
+      <strong>Pendiente de localizar:</strong> el estudio original citado por drugs.com sobre imágenes íntimas generadas con IA; el estudio de Bitdefender sobre adolescentes; las cifras de OECD y del International AI Safety Report 2026 mencionadas en borradores previos.
+    </div>
+  </section>
+
+  <div class="aviso">
+    <strong>Advertencia:</strong> este expediente no acusa a personas ni organizaciones sin fuente que lo sostenga. Los casos judiciales sin sentencia se presentan como alegaciones.
+  </div>
+
+</main>
+
+<!-- ========== BARRA DE TAREAS ========== -->
+<nav class="barra-tareas" aria-label="Secciones del expediente">
+  <a class="inicio-link" href="index.html#inicio">Inicio</a>
+  <a href="index.html#tipos">01 Tipos</a>
+  <a href="index.html#plataformas">02 Plataformas</a>
+  <a href="index.html#objetivos">03 Objetivos</a>
+  <a href="index.html#casos">04 Casos</a>
+  <a href="index.html#cifras">05 Cifras</a>
+  <a href="index.html#verificacion">06 Verificación</a>
+  <a href="metodologia.html" aria-current="page">07 Métodos</a>
+</nav>
+
+<footer>
+  <p>¿Y si nunca ocurrió? · Proyecto transmedia de comunicación de datos · 2026</p>
+</footer>
+
+</body>
+</html>
