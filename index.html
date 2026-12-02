@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>¿Y si nunca ocurrió? · Expediente sobre deepfakes</title>
 <meta name="description" content="Tipos de deepfake, plataformas, objetivos del criminal y cifras documentadas. Proyecto transmedia de comunicación de datos.">
+
+<!-- Google Tag Manager -->
+<script>
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PFGZCMVH');</script>
+<!-- End Google Tag Manager -->
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   /* ===== Paleta: tres colores ===== */
@@ -183,6 +193,11 @@
 </style>
 </head>
 <body>
+
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PFGZCMVH"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 
 <a class="skip" href="#principal">Saltar al contenido</a>
 
@@ -651,6 +666,11 @@ function mostrar(id, actualizarHash = true) {
   if (actualizarHash && location.hash.slice(1) !== id) {
     history.pushState(null, "", `#${id}`);
   }
+
+  // Evento para Google Tag Manager: qué sección se abrió
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: "ver_seccion", seccion: id });
+
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   document.getElementById("principal").focus({ preventScroll: true });
 }
