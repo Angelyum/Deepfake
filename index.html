@@ -19,46 +19,59 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <style>
   /* ===== Paleta: tres colores ===== */
   :root {
-    --base: #07090d;
-    --neutro: #e4ecf2;
-    --neon: #00f0ff;
+    --base: #03101c;
+    --neutro: #e4f1f7;
+    --neon: #00e5ff;
 
-    --neutro-80: rgba(228, 236, 242, .80);
-    --neutro-60: rgba(228, 236, 242, .60);
-    --neutro-20: rgba(228, 236, 242, .20);
-    --neutro-10: rgba(228, 236, 242, .10);
-    --neutro-05: rgba(228, 236, 242, .05);
-    --neon-30: rgba(0, 240, 255, .30);
-    --neon-12: rgba(0, 240, 255, .12);
+    --neutro-80: rgba(228, 241, 247, .82);
+    --neutro-60: rgba(228, 241, 247, .60);
+    --neutro-20: rgba(228, 241, 247, .20);
+    --neutro-10: rgba(228, 241, 247, .10);
+    --neutro-05: rgba(228, 241, 247, .05);
+    --neon-60: rgba(0, 229, 255, .60);
+    --neon-30: rgba(0, 229, 255, .30);
+    --neon-12: rgba(0, 229, 255, .12);
+    --neon-06: rgba(0, 229, 255, .06);
 
     /* Escala de espaciado consistente */
     --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2rem; --s5: 3rem; --s6: 4rem;
 
     --fuente-texto: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     --fuente-codigo: Consolas, "Courier New", ui-monospace, monospace;
-    --barra-alto: 3.5rem;
+    --barra-alto: 3.25rem;
   }
 
   * , *::before, *::after { box-sizing: border-box; }
-  html { scroll-padding-top: 1rem; }
+  html { scroll-padding-top: calc(var(--barra-alto) + 1rem); }
   body {
     margin: 0;
     min-height: 100vh;
     background-color: var(--base);
     background-image:
-      linear-gradient(var(--neutro-05) 1px, transparent 1px),
-      linear-gradient(90deg, var(--neutro-05) 1px, transparent 1px);
-    background-size: 48px 48px;
+      radial-gradient(ellipse at 15% 0%, rgba(0, 229, 255, .14), transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(0, 120, 170, .22), transparent 60%),
+      linear-gradient(180deg, #03101c 0%, #05233b 55%, #02101b 100%);
     background-attachment: fixed;
     color: var(--neutro);
     font-family: var(--fuente-texto);
     font-size: 1rem;
     line-height: 1.6;
-    padding-bottom: calc(var(--barra-alto) + env(safe-area-inset-bottom, 0px) + var(--s4));
+    padding-bottom: var(--s6);
   }
 
+  /* ===== Fondo SVG animado ===== */
+  .fondo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .onda { animation: deriva 26s ease-in-out infinite alternate; }
+  .onda.l2 { animation-duration: 34s; animation-direction: alternate-reverse; }
+  .onda.l3 { animation-duration: 40s; }
+  .barrido-fondo { animation: barrido 11s linear infinite; }
+  @keyframes deriva { from { transform: translateX(-28px); } to { transform: translateX(28px); } }
+  @keyframes barrido { from { transform: translateY(0); } to { transform: translateY(1200px); } }
+
+  main, footer { position: relative; z-index: 1; }
+
   h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: 600; }
-  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.01em; text-shadow: 0 0 18px var(--neon-30); }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.01em; text-shadow: 0 0 22px var(--neon-30); }
   h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: var(--s3); }
   h3 { font-size: 1.1rem; margin-bottom: var(--s2); }
   p { margin: 0 0 var(--s2); max-width: 68ch; color: var(--neutro-80); }
@@ -71,59 +84,95 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .skip { position: absolute; left: -9999px; }
   .skip:focus { left: var(--s2); top: var(--s2); background: var(--base); color: var(--neon); padding: var(--s1) var(--s2); z-index: 100; }
 
-  /* ===== Contenedor y vistas ===== */
+  .icono { width: 1.3rem; height: 1.3rem; color: var(--neon); flex: none; }
+
+  /* ===== Barra superior ===== */
+  .barra-superior {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: stretch;
+    height: var(--barra-alto);
+    background: rgba(3, 16, 28, .78);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--neon-30);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .barra-superior::-webkit-scrollbar { display: none; }
+  .marca {
+    display: flex; align-items: center; gap: var(--s1);
+    padding: 0 var(--s2); border-right: 1px solid var(--neutro-10);
+    font-family: var(--fuente-codigo); font-size: .8rem; color: var(--neon);
+    white-space: nowrap; flex: 0 0 auto;
+  }
+  .barra-superior > a, .barra-superior > button {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+    padding: 0 var(--s2); min-width: 6.5rem;
+    background: transparent; color: var(--neutro-60);
+    border: none; border-bottom: 2px solid transparent;
+    font-family: var(--fuente-codigo); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .barra-superior > a:hover, .barra-superior > button:hover { color: var(--neutro); background: var(--neutro-05); }
+  .barra-superior [aria-current="page"] { color: var(--neon); background: var(--neon-12); border-bottom-color: var(--neon); }
+
   main { max-width: 1100px; margin: 0 auto; padding: var(--s4) var(--s3); outline: none; }
   .vista[hidden] { display: none; }
-  .vista { animation: aparecer .35s ease-out; }
-  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .vista { animation: none; } }
+  .vista { animation: aparecer .4s ease-out; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* ===== Paneles de vidrio ===== */
   .vidrio {
     position: relative;
-    background: rgba(18, 24, 32, .55);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--neutro-10);
+    background: linear-gradient(135deg, rgba(10, 38, 60, .58), rgba(3, 16, 28, .46));
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(0, 229, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(228, 241, 247, .05);
     padding: var(--s3);
     margin-bottom: var(--s3);
   }
   .vidrio::before, .vidrio::after {
-    content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--neon); border-style: solid; pointer-events: none;
+    content: ""; position: absolute; width: 12px; height: 12px; border-color: var(--neon); border-style: solid; pointer-events: none;
   }
   .vidrio::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
   .vidrio::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
-  .encabezado-vista { margin-bottom: var(--s4); padding-bottom: var(--s2); border-bottom: 1px solid var(--neutro-10); }
+  .encabezado-vista { display: flex; gap: var(--s2); align-items: flex-start; margin-bottom: var(--s4); padding-bottom: var(--s2); border-bottom: 1px solid var(--neutro-10); }
+  .encabezado-vista .icono { width: 2.2rem; height: 2.2rem; margin-top: .3rem; }
+  .encabezado-vista p { margin-bottom: 0; }
   .etiqueta { font-family: var(--fuente-codigo); font-size: .78rem; color: var(--neon); letter-spacing: .08em; text-transform: uppercase; margin-bottom: var(--s1); display: block; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--s3); }
   @media (min-width: 760px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
   /* ===== Inicio ===== */
-  .portada { padding: var(--s4) 0 var(--s3); }
+  .portada { display: grid; grid-template-columns: 1fr; gap: var(--s3); align-items: center; padding: var(--s4) 0 var(--s3); }
+  @media (min-width: 820px) { .portada { grid-template-columns: 1.2fr .8fr; } }
+  .hero-svg { width: min(320px, 80%); height: auto; justify-self: center; filter: drop-shadow(0 0 18px var(--neon-30)); }
+  .hero-svg .scan { animation: escaneo 4s linear infinite; }
+  @keyframes escaneo { from { transform: translateY(0); } to { transform: translateY(300px); } }
   .subtitulo { font-family: var(--fuente-codigo); color: var(--neon); font-size: .95rem; margin-bottom: var(--s3); }
   .idea-central { border-left: 2px solid var(--neon); padding: var(--s1) var(--s2); margin: var(--s3) 0; color: var(--neutro); font-size: 1.15rem; max-width: 60ch; }
-  .lista-navegacion { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--neutro-10); }
+
+  .lista-navegacion { list-style: none; margin: 0; padding: 0; }
   .lista-navegacion li { border-bottom: 1px solid var(--neutro-10); }
   .lista-navegacion a {
-    display: grid; grid-template-columns: 3rem 1fr auto; gap: var(--s2); align-items: baseline;
-    padding: var(--s2) 0; color: var(--neutro); border: none;
+    display: grid; grid-template-columns: 2.2rem 1.6rem 1fr auto; gap: var(--s2); align-items: center;
+    padding: var(--s2) var(--s1); color: var(--neutro); border: none; transition: background .2s, color .2s;
   }
-  .lista-navegacion a:hover { color: var(--neon); }
+  .lista-navegacion a:hover { color: var(--neon); background: var(--neon-06); }
   .lista-navegacion .num { font-family: var(--fuente-codigo); color: var(--neon); font-size: .85rem; }
   .lista-navegacion .resumen { color: var(--neutro-60); font-size: .92rem; }
   .lista-navegacion .flecha { font-family: var(--fuente-codigo); color: var(--neutro-60); }
 
-  /* ===== Tipos y tablas ===== */
-  .tabla-wrap { overflow-x: auto; border: 1px solid var(--neutro-10); background: rgba(18,24,32,.45); }
+  /* ===== Tablas ===== */
+  .tabla-wrap { overflow-x: auto; border: 1px solid rgba(0, 229, 255, .14); background: rgba(5, 26, 44, .5); backdrop-filter: blur(10px); }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   caption { text-align: left; padding: var(--s2); color: var(--neutro-60); font-family: var(--fuente-codigo); font-size: .8rem; }
   th, td { text-align: left; padding: var(--s2); border-top: 1px solid var(--neutro-10); vertical-align: top; }
   th { font-family: var(--fuente-codigo); font-size: .78rem; color: var(--neon); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
   td { color: var(--neutro-80); }
 
-  /* Etiquetas cuadradas, sin forma de píldora */
   .etiqueta-dato {
     display: inline-block; padding: 2px var(--s1); border: 1px solid var(--neon); color: var(--neon);
     font-family: var(--fuente-codigo); font-size: .76rem; letter-spacing: .04em; text-transform: uppercase;
@@ -134,36 +183,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ol.pasos li, ul.lista li { margin-bottom: var(--s1); color: var(--neutro-80); }
   ol.pasos li::marker, ul.lista li::marker { color: var(--neon); font-family: var(--fuente-codigo); }
 
-  /* ===== Barra de tareas ===== */
-  .barra-tareas {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    height: calc(var(--barra-alto) + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: rgba(7, 9, 13, .78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--neon-30);
-    display: flex; align-items: stretch;
-    overflow-x: auto; scrollbar-width: none;
-  }
-  .barra-tareas::-webkit-scrollbar { display: none; }
-  .barra-tareas > a, .barra-tareas > button {
-    flex: 0 0 auto; min-width: 7.5rem; padding: 0 var(--s2);
-    display: flex; align-items: center; justify-content: center;
-    background: transparent; color: var(--neutro-60); border: none; border-right: 1px solid var(--neutro-10);
-    font-family: var(--fuente-codigo); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em;
-    cursor: pointer; position: relative; text-decoration: none;
-  }
-  .barra-tareas > a:hover, .barra-tareas > button:hover { color: var(--neutro); background: var(--neutro-05); }
-  .barra-tareas [aria-current="page"] { color: var(--neon); background: var(--neon-12); box-shadow: inset 0 -2px 0 var(--neon); }
-  .barra-tareas .inicio-link { color: var(--neon); }
-
   /* ===== Filtros ===== */
   .controles { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); font-family: var(--fuente-codigo); font-size: .85rem; align-items: flex-end; }
   .controles label { display: flex; flex-direction: column; gap: var(--s1); color: var(--neutro-60); }
   select, input[type="search"] {
     font: inherit; font-size: .95rem; padding: var(--s1) var(--s2); min-width: 14rem;
-    background: rgba(7,9,13,.8); color: var(--neutro); border: 1px solid var(--neutro-20); border-radius: 0;
+    background: rgba(3, 16, 28, .8); color: var(--neutro); border: 1px solid rgba(0, 229, 255, .3); border-radius: 0;
   }
   select:focus, input:focus { border-color: var(--neon); }
   #conteoCasos { color: var(--neon); font-family: var(--fuente-codigo); }
@@ -176,20 +201,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .grafico { position: relative; width: 100%; height: 300px; }
   .meta-grafico {
     font-family: var(--fuente-codigo); font-size: .78rem; color: var(--neutro-60);
-    border-top: 1px dashed var(--neutro-20); margin-top: var(--s2); padding-top: var(--s2); line-height: 1.7;
+    border-top: 1px dashed rgba(0, 229, 255, .25); margin-top: var(--s2); padding-top: var(--s2); line-height: 1.7;
   }
   .meta-grafico strong { color: var(--neon); font-weight: 600; }
 
+  /* ===== Verificación: flujo ===== */
+  .flujo { width: 100%; height: auto; margin-bottom: var(--s3); }
+  .flujo .nodo { fill: rgba(5, 26, 44, .9); stroke: var(--neon); stroke-width: 1.2; }
+  .flujo text { fill: var(--neutro); font-family: var(--fuente-codigo); font-size: 12px; }
+  .flujo .conector { stroke: var(--neon-60); stroke-width: 1.2; fill: none; stroke-dasharray: 4 6; animation: fluir 1.6s linear infinite; }
+  @keyframes fluir { to { stroke-dashoffset: -20; } }
+
   .aviso {
-    border: 1px solid var(--neutro-20); padding: var(--s2); margin-top: var(--s3);
-    font-family: var(--fuente-codigo); font-size: .85rem; color: var(--neutro-80); background: rgba(7,9,13,.5);
+    border: 1px solid rgba(0, 229, 255, .3); padding: var(--s2); margin-top: var(--s3);
+    font-family: var(--fuente-codigo); font-size: .85rem; color: var(--neutro-80); background: rgba(3, 16, 28, .55);
   }
   .aviso strong { color: var(--neon); }
-
   .pendiente { border: 1px dashed var(--neutro-20); padding: var(--s3); color: var(--neutro-60); font-family: var(--fuente-codigo); font-size: .9rem; }
 
   footer { max-width: 1100px; margin: 0 auto; padding: var(--s3); color: var(--neutro-60); font-family: var(--fuente-codigo); font-size: .78rem; border-top: 1px solid var(--neutro-10); }
   footer p { font-size: .78rem; color: var(--neutro-60); margin-bottom: var(--s1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -199,30 +234,104 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-<a class="skip" href="#principal">Saltar al contenido</a>
+<!-- Fondo: océano y cuadrícula técnica -->
+<svg class="fondo" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <pattern id="hex" width="56" height="48.5" patternUnits="userSpaceOnUse">
+      <path d="M28 0 L56 16.2 L56 48.5 L28 64.7 L0 48.5 L0 16.2 Z" fill="none" stroke="rgba(0,229,255,.09)" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="barrido-f" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00e5ff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#00e5ff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#hex)"/>
+  <g fill="none" stroke="rgba(0,229,255,.22)" stroke-width="1.2">
+    <path class="onda" d="M0 220 C200 160 400 280 600 220 S1000 160 1200 230 S1500 280 1600 220"/>
+    <path class="onda l2" d="M0 520 C220 460 420 580 640 520 S1040 460 1240 540 S1520 580 1600 520"/>
+    <path class="onda l3" d="M0 800 C260 740 460 860 700 800 S1100 740 1300 820 S1540 860 1600 800" stroke="rgba(0,229,255,.14)"/>
+  </g>
+  <circle cx="1250" cy="260" r="180" fill="none" stroke="rgba(0,229,255,.12)"/>
+  <circle cx="1250" cy="260" r="120" fill="none" stroke="rgba(0,229,255,.18)" stroke-dasharray="2 10"/>
+  <rect class="barrido-fondo" x="0" y="-200" width="1600" height="200" fill="url(#barrido-f)"/>
+</svg>
+
+<!-- Biblioteca de íconos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-rostro" viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="6" ry="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 20h6M9.5 9.5h.01M14.5 9.5h.01M10 14.5q2 1.5 4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-voz" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-red" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 0M6 6l6 12M18 6l-6 12"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/></g></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-huella" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M7 11a5 5 0 0 1 10 0v2"/><path d="M9 12a3 3 0 0 1 6 0v5"/><path d="M12 12v6"/><path d="M5 11a7 7 0 0 1 14 0"/></g></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- Barra de navegación superior -->
+<nav class="barra-superior" aria-label="Secciones del expediente">
+  <span class="marca"><svg class="icono" style="width:1rem;height:1rem"><use href="#i-escudo"/></svg>Expediente</span>
+  <button type="button" data-vista="inicio" class="inicio-link">Inicio</button>
+  <button type="button" data-vista="tipos">01 Tipos</button>
+  <button type="button" data-vista="plataformas">02 Plataformas</button>
+  <button type="button" data-vista="objetivos">03 Objetivos</button>
+  <button type="button" data-vista="casos">04 Casos</button>
+  <button type="button" data-vista="cifras">05 Cifras</button>
+  <button type="button" data-vista="verificacion">06 Verificación</button>
+  <a href="metodologia.html">07 Métodos</a>
+</nav>
 
 <main id="principal" tabindex="-1">
 
   <!-- ========== INICIO ========== -->
   <section id="inicio" class="vista" data-titulo="Inicio">
     <div class="portada">
-      <span class="etiqueta">Expediente · Comunicación de datos</span>
-      <h1>¿Y si nunca ocurrió?</h1>
-      <p class="subtitulo">La verdad detrás de las imágenes que creemos reales.</p>
-      <p class="idea-central">El peligro de los deepfakes no consiste solamente en que puedan hacernos creer una mentira, sino en que pueden debilitar nuestra confianza en las pruebas que utilizamos para reconocer la verdad.</p>
-      <p>Este expediente no busca demostrar que todo video sea falso. Explica que una imagen o una voz, por sí solas, no siempre prueban nada. Pregunta de partida: <strong style="color:var(--neutro)">¿serías capaz de reconocer un deepfake?</strong></p>
+      <div>
+        <span class="etiqueta">Expediente · Comunicación de datos</span>
+        <h1>¿Y si nunca ocurrió?</h1>
+        <p class="subtitulo">La verdad detrás de las imágenes que creemos reales.</p>
+        <p class="idea-central">El peligro de los deepfakes no consiste solamente en que puedan hacernos creer una mentira, sino en que pueden debilitar nuestra confianza en las pruebas que utilizamos para reconocer la verdad.</p>
+        <p>Este expediente no busca demostrar que todo video sea falso. Explica que una imagen o una voz, por sí solas, no siempre prueban nada. Pregunta de partida: <strong style="color:var(--neutro)">¿serías capaz de reconocer un deepfake?</strong></p>
+      </div>
+
+      <svg class="hero-svg" viewBox="0 0 320 320" role="img" aria-label="Ilustración: mitad de un rostro natural y mitad pixelada, con una línea de escaneo">
+        <defs>
+          <pattern id="px" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="rgba(0,229,255,.55)"/></pattern>
+          <pattern id="pts" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="rgba(0,229,255,.7)"/></pattern>
+          <clipPath id="cabeza"><ellipse cx="160" cy="160" rx="112" ry="142"/></clipPath>
+          <linearGradient id="barrido-h" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#00e5ff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#00e5ff" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g clip-path="url(#cabeza)">
+          <rect x="0" y="0" width="160" height="320" fill="url(#pts)" opacity=".85"/>
+          <rect x="160" y="0" width="160" height="320" fill="url(#px)" opacity=".7"/>
+        </g>
+        <ellipse cx="160" cy="160" rx="112" ry="142" fill="none" stroke="#00e5ff" stroke-width="1.5"/>
+        <path d="M160 40 V280" stroke="rgba(228,241,247,.6)" stroke-dasharray="4 6" fill="none"/>
+        <ellipse cx="118" cy="150" rx="18" ry="7" fill="none" stroke="#e4f1f7" stroke-width="1.5"/>
+        <ellipse cx="202" cy="150" rx="18" ry="7" fill="none" stroke="#e4f1f7" stroke-width="1.5"/>
+        <path d="M130 224 Q160 240 190 224" fill="none" stroke="#e4f1f7" stroke-width="1.5"/>
+        <rect class="scan" x="30" y="0" width="260" height="20" fill="url(#barrido-h)"/>
+        <text x="20" y="312" fill="#00e5ff" font-family="Consolas, monospace" font-size="10">0101 1100 0110</text>
+        <text x="300" y="20" text-anchor="end" fill="#00e5ff" font-family="Consolas, monospace" font-size="10">REAL / SINTÉTICO</text>
+      </svg>
     </div>
 
     <div class="vidrio">
       <span class="etiqueta">Contenido del expediente</span>
       <ul class="lista-navegacion">
-        <li><a href="#tipos" data-vista="tipos"><span class="num">01</span><span>Tipos de deepfake<span class="resumen"><br>Taxonomía técnica: qué hace cada tipo y qué material necesita.</span></span><span class="flecha">→</span></a></li>
-        <li><a href="#plataformas" data-vista="plataformas"><span class="num">02</span><span>Plataforma y objetivo<span class="resumen"><br>Por qué cada espacio atrae a un tipo de fraude o de abuso.</span></span><span class="flecha">→</span></a></li>
-        <li><a href="#objetivos" data-vista="objetivos"><span class="num">03</span><span>Objetivos del criminal<span class="resumen"><br>Fraude, extorsión, desinformación y engaño, con cifras y universo.</span></span><span class="flecha">→</span></a></li>
-        <li><a href="#casos" data-vista="casos"><span class="num">04</span><span>Casos<span class="resumen"><br>Evidencia por objetivo y país, con estado de verificación.</span></span><span class="flecha">→</span></a></li>
-        <li><a href="#cifras" data-vista="cifras"><span class="num">05</span><span>Cifras<span class="resumen"><br>Gráficos con fuente, universo, periodo y limitación.</span></span><span class="flecha">→</span></a></li>
-        <li><a href="#verificacion" data-vista="verificacion"><span class="num">06</span><span>Verificación<span class="resumen"><br>Protocolo en ocho pasos antes de compartir un contenido.</span></span><span class="flecha">→</span></a></li>
-        <li><a href="metodologia.html"><span class="num">07</span><span>Metodología y fuentes<span class="resumen"><br>Criterios de inclusión, definiciones, fuentes y limitaciones.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="#tipos" data-vista="tipos"><svg class="icono"><use href="#i-rostro"/></svg><span class="num">01</span><span>Tipos de deepfake<span class="resumen"><br>Taxonomía técnica: qué hace cada tipo y qué material necesita.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="#plataformas" data-vista="plataformas"><svg class="icono"><use href="#i-red"/></svg><span class="num">02</span><span>Plataforma y objetivo<span class="resumen"><br>Por qué cada espacio atrae a un tipo de fraude o de abuso.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="#objetivos" data-vista="objetivos"><svg class="icono"><use href="#i-alerta"/></svg><span class="num">03</span><span>Objetivos del criminal<span class="resumen"><br>Fraude, extorsión, desinformación y engaño, con cifras y universo.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="#casos" data-vista="casos"><svg class="icono"><use href="#i-huella"/></svg><span class="num">04</span><span>Casos<span class="resumen"><br>Evidencia por objetivo y país, con estado de verificación.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="#cifras" data-vista="cifras"><svg class="icono"><use href="#i-grafico"/></svg><span class="num">05</span><span>Cifras<span class="resumen"><br>Gráficos con fuente, universo, periodo y limitación.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="#verificacion" data-vista="verificacion"><svg class="icono"><use href="#i-escudo"/></svg><span class="num">06</span><span>Verificación<span class="resumen"><br>Protocolo en ocho pasos antes de compartir un contenido.</span></span><span class="flecha">→</span></a></li>
+        <li><a href="metodologia.html"><svg class="icono"><use href="#i-voz"/></svg><span class="num">07</span><span>Metodología y fuentes<span class="resumen"><br>Criterios de inclusión, definiciones, fuentes y limitaciones.</span></span><span class="flecha">→</span></a></li>
       </ul>
     </div>
 
@@ -241,9 +350,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ========== TIPOS ========== -->
   <section id="tipos" class="vista" data-titulo="Tipos de deepfake" hidden>
     <div class="encabezado-vista">
-      <span class="etiqueta">01 · Taxonomía</span>
-      <h2>Tipos de deepfake</h2>
-      <p>Cada tipo exige un material distinto y un nivel técnico diferente. No todos sirven para lo mismo.</p>
+      <svg class="icono"><use href="#i-rostro"/></svg>
+      <div>
+        <span class="etiqueta">01 · Taxonomía</span>
+        <h2>Tipos de deepfake</h2>
+        <p>Cada tipo exige un material distinto y un nivel técnico diferente. No todos sirven para lo mismo.</p>
+      </div>
     </div>
 
     <div class="tabla-wrap">
@@ -271,9 +383,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ========== PLATAFORMAS ========== -->
   <section id="plataformas" class="vista" data-titulo="Plataforma y objetivo" hidden>
     <div class="encabezado-vista">
-      <span class="etiqueta">02 · Análisis</span>
-      <h2>Plataforma y objetivo</h2>
-      <p>El objetivo del criminal elige la plataforma, y la plataforma elige el formato.</p>
+      <svg class="icono"><use href="#i-red"/></svg>
+      <div>
+        <span class="etiqueta">02 · Análisis</span>
+        <h2>Plataforma y objetivo</h2>
+        <p>El objetivo del criminal elige la plataforma, y la plataforma elige el formato.</p>
+      </div>
     </div>
 
     <div class="vidrio">
@@ -317,9 +432,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ========== OBJETIVOS ========== -->
   <section id="objetivos" class="vista" data-titulo="Objetivos del criminal" hidden>
     <div class="encabezado-vista">
-      <span class="etiqueta">03 · Objetivos</span>
-      <h2>Objetivos del criminal</h2>
-      <p>En una muestra de 82 deepfakes dirigidos a figuras públicas, el fin financiero fue el más frecuente.</p>
+      <svg class="icono"><use href="#i-alerta"/></svg>
+      <div>
+        <span class="etiqueta">03 · Objetivos</span>
+        <h2>Objetivos del criminal</h2>
+        <p>En una muestra de 82 deepfakes dirigidos a figuras públicas, el fin financiero fue el más frecuente.</p>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -359,9 +477,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ========== CASOS ========== -->
   <section id="casos" class="vista" data-titulo="Casos" hidden>
     <div class="encabezado-vista">
-      <span class="etiqueta">04 · Evidencia</span>
-      <h2>Casos</h2>
-      <p>Los casos sirven como evidencia de los patrones anteriores, no como contenido principal.</p>
+      <svg class="icono"><use href="#i-huella"/></svg>
+      <div>
+        <span class="etiqueta">04 · Evidencia</span>
+        <h2>Casos</h2>
+        <p>Los casos sirven como evidencia de los patrones anteriores, no como contenido principal.</p>
+      </div>
     </div>
 
     <div class="controles">
@@ -388,9 +509,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ========== CIFRAS ========== -->
   <section id="cifras" class="vista" data-titulo="Cifras" hidden>
     <div class="encabezado-vista">
-      <span class="etiqueta">05 · Datos</span>
-      <h2>Cifras</h2>
-      <p>Cada gráfico muestra su universo, periodo y limitación. Un número de casos registrados no es lo mismo que prevalencia.</p>
+      <svg class="icono"><use href="#i-grafico"/></svg>
+      <div>
+        <span class="etiqueta">05 · Datos</span>
+        <h2>Cifras</h2>
+        <p>Cada gráfico muestra su universo, periodo y limitación. Un número de casos registrados no es lo mismo que prevalencia.</p>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -460,10 +584,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ========== VERIFICACIÓN ========== -->
   <section id="verificacion" class="vista" data-titulo="Verificación" hidden>
     <div class="encabezado-vista">
-      <span class="etiqueta">06 · Protocolo</span>
-      <h2>Verificación</h2>
-      <p>Pasos breves antes de compartir un video, una imagen o un audio sospechoso.</p>
+      <svg class="icono"><use href="#i-escudo"/></svg>
+      <div>
+        <span class="etiqueta">06 · Protocolo</span>
+        <h2>Verificación</h2>
+        <p>Pasos breves antes de compartir un video, una imagen o un audio sospechoso.</p>
+      </div>
     </div>
+
+    <svg class="flujo" viewBox="0 0 800 120" role="img" aria-label="Flujo de verificación: contenido sospechoso, origen, contexto, contraste, confirmación por otro canal y decisión">
+      <path class="conector" d="M110 60 H700"/>
+      <rect class="nodo" x="10" y="35" width="120" height="50"/><text x="70" y="65" text-anchor="middle">Sospecha</text>
+      <rect class="nodo" x="170" y="35" width="120" height="50"/><text x="230" y="65" text-anchor="middle">Origen</text>
+      <rect class="nodo" x="330" y="35" width="120" height="50"/><text x="390" y="65" text-anchor="middle">Contexto</text>
+      <rect class="nodo" x="490" y="35" width="120" height="50"/><text x="550" y="65" text-anchor="middle">Contraste</text>
+      <rect class="nodo" x="650" y="35" width="140" height="50"/><text x="720" y="65" text-anchor="middle">Otro canal</text>
+    </svg>
 
     <div class="vidrio">
       <ol class="pasos">
@@ -482,18 +618,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </section>
 
 </main>
-
-<!-- ========== BARRA DE TAREAS ========== -->
-<nav class="barra-tareas" aria-label="Secciones del expediente">
-  <button type="button" class="inicio-link" data-vista="inicio">Inicio</button>
-  <button type="button" data-vista="tipos">01 Tipos</button>
-  <button type="button" data-vista="plataformas">02 Plataformas</button>
-  <button type="button" data-vista="objetivos">03 Objetivos</button>
-  <button type="button" data-vista="casos">04 Casos</button>
-  <button type="button" data-vista="cifras">05 Cifras</button>
-  <button type="button" data-vista="verificacion">06 Verificación</button>
-  <a href="metodologia.html">07 Métodos</a>
-</nav>
 
 <footer>
   <p>¿Y si nunca ocurrió? · Proyecto transmedia de comunicación de datos · 2026</p>
@@ -515,16 +639,16 @@ const CASOS = [
 ];
 
 // ---------- Colores: solo los tres del sistema ----------
-const NEON = "#00f0ff";
-const NEUTRO = "#e4ecf2";
-const BASE = "#07090d";
-const GRIS_60 = "rgba(228,236,242,.6)";
-const GRIS_20 = "rgba(228,236,242,.2)";
+const NEON = "#00e5ff";
+const NEUTRO = "#e4f1f7";
+const BASE = "#03101c";
+const GRIS_60 = "rgba(228,241,247,.6)";
+const GRIS_20 = "rgba(228,241,247,.2)";
 
 Chart.defaults.color = GRIS_60;
 Chart.defaults.font.family = "Consolas, 'Courier New', monospace";
 Chart.defaults.font.size = 12;
-Chart.defaults.borderColor = "rgba(228,236,242,.08)";
+Chart.defaults.borderColor = "rgba(0,229,255,.08)";
 
 const opcionesBase = (extra = {}) => Object.assign({
   responsive: true,
@@ -532,7 +656,7 @@ const opcionesBase = (extra = {}) => Object.assign({
   plugins: { legend: { labels: { color: NEUTRO } } },
   scales: {
     x: { ticks: { color: GRIS_60 }, grid: { display: false } },
-    y: { ticks: { color: GRIS_60 }, grid: { color: "rgba(228,236,242,.06)" } }
+    y: { ticks: { color: GRIS_60 }, grid: { color: "rgba(0,229,255,.06)" } }
   }
 }, extra);
 
@@ -547,7 +671,7 @@ function crearObjetivos() {
       datasets: [{ data: [26.8, 25.6, 15.8], backgroundColor: [NEON, NEUTRO, GRIS_20], borderWidth: 0 }]
     },
     options: opcionesBase({ indexAxis: "y", plugins: { legend: { display: false } }, scales: {
-      x: { beginAtZero: true, max: 40, title: { display: true, text: "% del total de la muestra", color: GRIS_60 }, ticks: { color: GRIS_60 }, grid: { color: "rgba(228,236,242,.06)" } },
+      x: { beginAtZero: true, max: 40, title: { display: true, text: "% del total de la muestra", color: GRIS_60 }, ticks: { color: GRIS_60 }, grid: { color: "rgba(0,229,255,.06)" } },
       y: { ticks: { color: NEUTRO }, grid: { display: false } }
     }})
   });
@@ -559,7 +683,7 @@ function crearObjetivos() {
       datasets: [{ data: [13, 26], backgroundColor: [NEON, NEUTRO], borderWidth: 0 }]
     },
     options: opcionesBase({ indexAxis: "y", plugins: { legend: { display: false } }, scales: {
-      x: { beginAtZero: true, max: 40, title: { display: true, text: "%", color: GRIS_60 }, ticks: { color: GRIS_60 }, grid: { color: "rgba(228,236,242,.06)" } },
+      x: { beginAtZero: true, max: 40, title: { display: true, text: "%", color: GRIS_60 }, ticks: { color: GRIS_60 }, grid: { color: "rgba(0,229,255,.06)" } },
       y: { ticks: { color: NEUTRO, font: { size: 11 } }, grid: { display: false } }
     }})
   });
@@ -583,7 +707,7 @@ function crearCifras() {
     },
     options: opcionesBase({ plugins: { legend: { display: false } }, scales: {
       x: { ticks: { color: NEUTRO }, grid: { display: false } },
-      y: { beginAtZero: true, max: 60, title: { display: true, text: "% de empresas", color: GRIS_60 }, ticks: { color: GRIS_60 }, grid: { color: "rgba(228,236,242,.06)" } }
+      y: { beginAtZero: true, max: 60, title: { display: true, text: "% de empresas", color: GRIS_60 }, ticks: { color: GRIS_60 }, grid: { color: "rgba(0,229,255,.06)" } }
     }})
   });
 
@@ -644,7 +768,7 @@ filtroObjetivo.addEventListener("change", renderCasos);
 filtroPais.addEventListener("input", renderCasos);
 renderCasos();
 
-// ---------- Navegación: barra de tareas y vistas ----------
+// ---------- Navegación: barra superior y vistas ----------
 const vistas = [...document.querySelectorAll(".vista")].map(v => v.id);
 
 function mostrar(id, actualizarHash = true) {
@@ -652,7 +776,7 @@ function mostrar(id, actualizarHash = true) {
 
   document.querySelectorAll(".vista").forEach(v => { v.hidden = v.id !== id; });
 
-  document.querySelectorAll(".barra-tareas [data-vista]").forEach(b => {
+  document.querySelectorAll(".barra-superior [data-vista]").forEach(b => {
     b.setAttribute("aria-current", b.dataset.vista === id ? "page" : "false");
   });
 
@@ -675,7 +799,7 @@ function mostrar(id, actualizarHash = true) {
   document.getElementById("principal").focus({ preventScroll: true });
 }
 
-// Enlaces dentro de la página (inicio y barra de tareas) cambian de vista sin recargar
+// Enlaces de la barra superior y del índice cambian de vista sin recargar
 document.querySelectorAll("[data-vista]").forEach(el => {
   el.addEventListener("click", e => {
     e.preventDefault();
