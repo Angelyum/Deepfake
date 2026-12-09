@@ -61,10 +61,10 @@ No busca sembrar miedo ni decir que todo es falso. Busca **criterio**.
 
 ## 🙌 Enlaces
 
-- 📸 Carrusel «La prueba» (Instagram): *(https://www.instagram.com/p/Dgf5IW3n8v9/?bqrl=MTE1NTZnaWxrdDBrZQ==)*
-- ▶️ Video en YouTube: https://youtu.be/rQu4zVuqTPw
+- 📸 Carrusel «La prueba» (Instagram): https://www.instagram.com/p/Dgf5IW3n8v9/?bqrl=MTE1NTZnaWxrdDBrZQ==
+- ▶️ Video en YouTube: https://youtu.be/rQu4zVuqTP
 - 📈 Infografía en YouTube: https://youtube.com/post/UgkxE0t3TD2dAqjvahAMYfAl8EgiPHM8PIHl
-- 🌐 Expediente web (GitHub Pages): https://github.com/Angelyum/Deepfake/
+- 🌐 Expediente web (GitHub Pages): https://angelyum.github.io/Deepfake/
 
 ---
 
