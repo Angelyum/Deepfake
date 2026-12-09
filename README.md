@@ -41,33 +41,6 @@ No busca sembrar miedo ni decir que todo es falso. Busca **criterio**.
 
 ---
 
-## 🗺️ Estructura del repositorio
-
-```
-y-si-nunca-ocurrio/
-├── README.md                          ← estás aquí
-├── ficha_proyecto_deepfakes.md        ← mundo, audiencias, piezas y mapa
-├── informe_y_si_nunca_ocurrio.md      ← análisis, piezas e interconexión
-├── piezas/
-│   ├── carrusel_la_prueba/
-│   ├── video_y_si_nunca_ocurrio/
-│   └── infografia_la_cadena_que_crece/
-└── web/                               ← expediente web (GitHub Pages)
-```
-
----
-
-## 🧭 Principios del proyecto
-
-- **Cada pieza se entiende sola** y aporta algo que las otras no.
-- **Ninguna pieza repite a otra.** Si dos dicen lo mismo, una sobra.
-- **Cada dato tiene fuente, período y límite.**
-- **Los casos son evidencia, no espectáculo.** No se difunde material íntimo ni humillante.
-- **Ningún contenido se presenta como real si es una recreación.**
-- **Accesible:** subtítulos, texto alternativo y contraste.
-
----
-
 ## ⚠️ Límites
 
 - Los 130 casos de la base son **incidentes documentados**, no prevalencia. Más casos en un país pueden reflejar más monitoreo, no más incidencia.
@@ -88,7 +61,7 @@ y-si-nunca-ocurrio/
 
 ## 🙌 Enlaces
 
-- 📸 Carrusel «La prueba» (Instagram): *(enlace pendiente)*
+- 📸 Carrusel «La prueba» (Instagram): *(https://www.instagram.com/p/Dgf5IW3n8v9/?bqrl=MTE1NTZnaWxrdDBrZQ==)*
 - ▶️ Video en YouTube: https://youtu.be/rQu4zVuqTPw
 - 📈 Infografía en YouTube: https://youtube.com/post/UgkxE0t3TD2dAqjvahAMYfAl8EgiPHM8PIHl
 - 🌐 Expediente web (GitHub Pages): https://github.com/Angelyum/Deepfake/
